@@ -1,0 +1,1865 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سیستم مدیریت انبار پارچه</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        /* استایل‌های قبلی */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2c3e50, #4a6491);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #34495e;
+        }
+        
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            color: white;
+            transition: background 0.3s;
+            font-weight: 500;
+        }
+        
+        .tab.active {
+            background: #1abc9c;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            flex: 1 1 200px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+        
+        button.secondary {
+            background: #95a5a6;
+        }
+        
+        button.secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        button.success {
+            background: #27ae60;
+        }
+        
+        button.success:hover {
+            background: #219653;
+        }
+        
+        button.danger {
+            background: #e74c3c;
+        }
+        
+        button.danger:hover {
+            background: #c0392b;
+        }
+        
+        button.warning {
+            background: #f39c12;
+        }
+        
+        button.warning:hover {
+            background: #e67e22;
+        }
+        
+        button.info {
+            background: #17a2b8;
+        }
+        
+        button.info:hover {
+            background: #138496;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: right;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        th {
+            background-color: #f1f5f9;
+            font-weight: 600;
+            color: #2c3e50;
+            position: sticky;
+            top: 0;
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .selected {
+            background-color: #e3f2fd !important;
+        }
+        
+        .checkbox-cell {
+            width: 40px;
+            text-align: center;
+        }
+        
+        .action-cell {
+            width: 120px;
+        }
+        
+        .action-cell button {
+            padding: 6px 10px;
+            font-size: 14px;
+        }
+        
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .filter-group {
+            flex: 1 1 200px;
+        }
+        
+        .filter-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 5px;
+        }
+        
+        .export-section {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .export-section.active {
+            display: block;
+        }
+        
+        .export-table {
+            margin-top: 15px;
+        }
+        
+        .export-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .notification {
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            display: none;
+        }
+        
+        .notification.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .notification.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+        
+        .empty-state i {
+            font-size: 50px;
+            margin-bottom: 15px;
+            color: #bdc3c7;
+        }
+        
+        .import-section {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .file-input-container {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        .file-input {
+            flex: 1;
+        }
+        
+        .import-preview {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .backup-section {
+            background: #d1ecf1;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #bee5eb;
+        }
+        
+        .summary-row {
+            background-color: #e8f5e9 !important;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .summary-cell {
+            background-color: #e8f5e9;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .table-container {
+            position: relative;
+        }
+        
+        .table-summary {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .summary-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .summary-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .summary-label {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* استایل‌های جدید برای فیلتر ستون‌ها */
+        .column-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f1f8ff;
+            border-radius: 8px;
+            border: 1px solid #d1e7ff;
+        }
+        
+        .column-filter-group {
+            flex: 1 1 150px;
+        }
+        
+        .column-filter-input {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #c5d9f1;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        
+        .toggle-filters {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        
+        .toggle-filters:hover {
+            background: #5a6268;
+        }
+        
+        @media (max-width: 768px) {
+            .form-row, .filters, .column-filters {
+                flex-direction: column;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .file-input-container {
+                flex-direction: column;
+            }
+            
+            .table-summary {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-warehouse"></i> سیستم مدیریت انبار پارچه</h1>
+            <p>مدیریت موجودی و خروجی پارچه</p>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="inventory">موجودی انبار</div>
+            <div class="tab" data-tab="output">خروجی انبار</div>
+            <div class="tab" data-tab="export">خروج زدن</div>
+        </div>
+        
+        <div class="notification success" id="successNotification">عملیات با موفقیت انجام شد</div>
+        <div class="notification error" id="errorNotification">خطا در انجام عملیات</div>
+        
+        <!-- تب موجودی -->
+        <div class="tab-content active" id="inventory">
+            <div class="backup-section">
+                <h2><i class="fas fa-database"></i> پشتیبان‌گیری و بازیابی</h2>
+                <div class="actions">
+                    <button id="exportExcel" class="info"><i class="fas fa-file-export"></i> خروجی اکسل از موجودی</button>
+                    <button id="exportAllData" class="info"><i class="fas fa-download"></i> خروجی کامل داده‌ها</button>
+                    <button id="importExcel" class="warning"><i class="fas fa-file-import"></i> وارد کردن از اکسل</button>
+                </div>
+            </div>
+
+            <div class="import-section">
+                <h2><i class="fas fa-file-import"></i> وارد کردن داده از فایل اکسل</h2>
+                <p>فایل اکسل خود را انتخاب کنید (فرمت‌های xlsx, xls, csv پشتیبانی می‌شوند)</p>
+                <div class="file-input-container">
+                    <input type="file" id="excelFile" class="file-input" accept=".xlsx, .xls, .csv">
+                    <button id="importExcelBtn" class="warning"><i class="fas fa-upload"></i> وارد کردن داده</button>
+                </div>
+                <div class="import-preview" id="importPreview" style="display: none;">
+                    <h3>پیش‌نمایش داده‌ها:</h3>
+                    <table id="previewTable">
+                        <thead>
+                            <tr>
+                                <th>کد پارچه</th>
+                                <th>مشتری</th>
+                                <th>شماره رول</th>
+                                <th>متراژ</th>
+                                <th>وزن</th>
+                                <th>ماشین</th>
+                                <th>انبار</th>
+                            </tr>
+                        </thead>
+                        <tbody id="previewTableBody">
+                        </tbody>
+                    </table>
+                    <div class="actions">
+                        <button id="confirmImport" class="success"><i class="fas fa-check"></i> تایید وارد کردن</button>
+                        <button id="cancelImport" class="danger"><i class="fas fa-times"></i> لغو</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-container">
+                <h2><i class="fas fa-plus-circle"></i> افزودن پارچه جدید به انبار</h2>
+                <form id="addFabricForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="fabricCode">کد پارچه</label>
+                            <input type="text" id="fabricCode" name="fabricCode" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="customer">مشتری</label>
+                            <input type="text" id="customer" name="customer" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="rollNumber">شماره رول</label>
+                            <input type="text" id="rollNumber" name="rollNumber" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="meterage">متراژ</label>
+                            <input type="number" id="meterage" name="meterage" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="weight">وزن</label>
+                            <input type="number" id="weight" name="weight" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="machine">ماشین</label>
+                            <input type="text" id="machine" name="machine">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cuttingDate">تاریخ برش</label>
+                            <input type="date" id="cuttingDate" name="cuttingDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="controlDate">تاریخ کنترل</label>
+                            <input type="date" id="controlDate" name="controlDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="warp">چله</label>
+                            <input type="text" id="warp" name="warp">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="description">توضیحات</label>
+                            <input type="text" id="description" name="description">
+                        </div>
+                        <div class="form-group">
+                            <label for="mainCode">کد اصلی</label>
+                            <input type="text" id="mainCode" name="mainCode">
+                        </div>
+                        <div class="form-group">
+                            <label for="warehouse">انبار</label>
+                            <input type="text" id="warehouse" name="warehouse" placeholder="نام انبار را وارد کنید">
+                        </div>
+                    </div>
+                    
+                    <div class="actions">
+                        <button type="submit" class="success"><i class="fas fa-save"></i> ذخیره پارچه</button>
+                        <button type="reset" class="secondary"><i class="fas fa-redo"></i> پاک کردن فرم</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- فیلترهای ستونی برای موجودی -->
+            <button class="toggle-filters" id="toggleInventoryFilters">
+                <i class="fas fa-filter"></i> نمایش/مخفی کردن فیلترهای ستونی
+            </button>
+            
+            <div class="column-filters" id="inventoryColumnFilters">
+                <div class="column-filter-group">
+                    <label for="filterCode">کد پارچه</label>
+                    <input type="text" id="filterCode" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="filterCustomer">مشتری</label>
+                    <input type="text" id="filterCustomer" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="filterRollNumber">شماره رول</label>
+                    <input type="text" id="filterRollNumber" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="filterMeterage">متراژ</label>
+                    <input type="text" id="filterMeterage" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="filterWeight">وزن</label>
+                    <input type="text" id="filterWeight" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="filterWeightPerMeter">وزن متر</label>
+                    <input type="text" id="filterWeightPerMeter" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="filterMachine">ماشین</label>
+                    <input type="text" id="filterMachine" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="filterCuttingDate">تاریخ برش</label>
+                    <input type="text" id="filterCuttingDate" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="filterControlDate">تاریخ کنترل</label>
+                    <input type="text" id="filterControlDate" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="filterWarp">چله</label>
+                    <input type="text" id="filterWarp" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="filterDescription">توضیحات</label>
+                    <input type="text" id="filterDescription" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="filterMainCode">کد اصلی</label>
+                    <input type="text" id="filterMainCode" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="filterWarehouse">انبار</label>
+                    <input type="text" id="filterWarehouse" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+            </div>
+            
+            <div class="actions">
+                <button id="selectAll" class="secondary"><i class="fas fa-check-square"></i> انتخاب همه</button>
+                <button id="deselectAll" class="secondary"><i class="fas fa-square"></i> لغو انتخاب همه</button>
+                <button id="moveToExport" class="success"><i class="fas fa-external-link-alt"></i> انتقال به خروجی</button>
+            </div>
+            
+            <div class="table-container">
+                <table id="inventoryTable">
+                    <thead>
+                        <tr>
+                            <th class="checkbox-cell">
+                                <input type="checkbox" id="selectAllCheckbox">
+                            </th>
+                            <th>کد پارچه</th>
+                            <th>مشتری</th>
+                            <th>شماره رول</th>
+                            <th>متراژ</th>
+                            <th>وزن</th>
+                            <th>وزن متر</th>
+                            <th>ماشین</th>
+                            <th>تاریخ برش</th>
+                            <th>تاریخ کنترل</th>
+                            <th>چله</th>
+                            <th>توضیحات</th>
+                            <th>کد اصلی</th>
+                            <th>انبار</th>
+                            <th class="action-cell">عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody">
+                        <!-- داده‌ها به صورت پویا اضافه می‌شوند -->
+                    </tbody>
+                </table>
+                <div class="table-summary" id="inventorySummary">
+                    <div class="summary-item">
+                        <div class="summary-value" id="totalMeterage">0</div>
+                        <div class="summary-label">مجموع متراژ</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value" id="totalWeight">0</div>
+                        <div class="summary-label">مجموع وزن</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value" id="totalItems">0</div>
+                        <div class="summary-label">تعداد رول</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="empty-state" id="inventoryEmptyState">
+                <i class="fas fa-box-open"></i>
+                <h3>هیچ پارچه‌ای در انبار موجود نیست</h3>
+                <p>برای شروع، یک پارچه جدید به انبار اضافه کنید یا از فایل اکسل داده وارد کنید.</p>
+            </div>
+        </div>
+        
+        <!-- تب خروجی -->
+        <div class="tab-content" id="output">
+            <div class="backup-section">
+                <h2><i class="fas fa-database"></i> پشتیبان‌گیری</h2>
+                <div class="actions">
+                    <button id="exportOutputExcel" class="info"><i class="fas fa-file-export"></i> خروجی اکسل از تاریخچه خروجی‌ها</button>
+                </div>
+            </div>
+
+            <!-- فیلترهای ستونی برای خروجی -->
+            <button class="toggle-filters" id="toggleOutputFilters">
+                <i class="fas fa-filter"></i> نمایش/مخفی کردن فیلترهای ستونی
+            </button>
+            
+            <div class="column-filters" id="outputColumnFilters">
+                <div class="column-filter-group">
+                    <label for="outputFilterCode">کد پارچه</label>
+                    <input type="text" id="outputFilterCode" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="outputFilterCustomer">مشتری</label>
+                    <input type="text" id="outputFilterCustomer" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="outputFilterRollNumber">شماره رول</label>
+                    <input type="text" id="outputFilterRollNumber" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="outputFilterMeterage">متراژ</label>
+                    <input type="text" id="outputFilterMeterage" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="outputFilterWeight">وزن</label>
+                    <input type="text" id="outputFilterWeight" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="outputFilterWeightPerMeter">وزن متر</label>
+                    <input type="text" id="outputFilterWeightPerMeter" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="outputFilterMachine">ماشین</label>
+                    <input type="text" id="outputFilterMachine" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="outputFilterCuttingDate">تاریخ برش</label>
+                    <input type="text" id="outputFilterCuttingDate" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="outputFilterControlDate">تاریخ کنترل</label>
+                    <input type="text" id="outputFilterControlDate" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="outputFilterWarp">چله</label>
+                    <input type="text" id="outputFilterWarp" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="outputFilterDescription">توضیحات</label>
+                    <input type="text" id="outputFilterDescription" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="outputFilterMainCode">کد اصلی</label>
+                    <input type="text" id="outputFilterMainCode" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="outputFilterWarehouse">انبار</label>
+                    <input type="text" id="outputFilterWarehouse" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+                <div class="column-filter-group">
+                    <label for="outputFilterExportDate">تاریخ خروج</label>
+                    <input type="text" id="outputFilterExportDate" class="column-filter-input" placeholder="فیلتر...">
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="outputTable">
+                    <thead>
+                        <tr>
+                            <th>کد پارچه</th>
+                            <th>مشتری</th>
+                            <th>شماره رول</th>
+                            <th>متراژ</th>
+                            <th>وزن</th>
+                            <th>وزن متر</th>
+                            <th>ماشین</th>
+                            <th>تاریخ برش</th>
+                            <th>تاریخ کنترل</th>
+                            <th>چله</th>
+                            <th>توضیحات</th>
+                            <th>کد اصلی</th>
+                            <th>انبار</th>
+                            <th>تاریخ خروج</th>
+                        </tr>
+                    </thead>
+                    <tbody id="outputTableBody">
+                        <!-- داده‌ها به صورت پویا اضافه می‌شوند -->
+                    </tbody>
+                </table>
+                <div class="table-summary" id="outputSummary">
+                    <div class="summary-item">
+                        <div class="summary-value" id="outputTotalMeterage">0</div>
+                        <div class="summary-label">مجموع متراژ</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value" id="outputTotalWeight">0</div>
+                        <div class="summary-label">مجموع وزن</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-value" id="outputTotalItems">0</div>
+                        <div class="summary-label">تعداد رول</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="empty-state" id="outputEmptyState">
+                <i class="fas fa-file-export"></i>
+                <h3>هیچ خروجی ثبت نشده است</h3>
+                <p>پارچه‌هایی که از انبار خارج می‌کنید در اینجا نمایش داده می‌شوند.</p>
+            </div>
+        </div>
+        
+        <!-- تب خروج زدن -->
+        <div class="tab-content" id="export">
+            <div class="export-section" id="exportSection">
+                <h2><i class="fas fa-file-export"></i> تایید خروج پارچه‌ها</h2>
+                <p>پارچه‌های انتخاب شده برای خروج از انبار:</p>
+                
+                <div class="actions">
+                    <button id="exportSelectedExcel" class="info"><i class="fas fa-file-export"></i> خروجی اکسل از انتخاب‌ها</button>
+                </div>
+                
+                <div class="table-container">
+                    <table class="export-table" id="exportTable">
+                        <thead>
+                            <tr>
+                                <th>کد پارچه</th>
+                                <th>مشتری</th>
+                                <th>مجموع متراژ</th>
+                                <th>مجموع وزن</th>
+                                <th>میانگین وزن متر</th>
+                                <th>تعداد رول</th>
+                            </tr>
+                        </thead>
+                        <tbody id="exportTableBody">
+                            <!-- داده‌ها به صورت پویا اضافه می‌شوند -->
+                        </tbody>
+                    </table>
+                    <div class="table-summary" id="exportSummary">
+                        <div class="summary-item">
+                            <div class="summary-value" id="exportTotalMeterage">0</div>
+                            <div class="summary-label">مجموع متراژ کل</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-value" id="exportTotalWeight">0</div>
+                            <div class="summary-label">مجموع وزن کل</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-value" id="exportTotalItems">0</div>
+                            <div class="summary-label">تعداد کل رول</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="export-actions">
+                    <button id="confirmExport" class="success"><i class="fas fa-check"></i> تایید خروج</button>
+                    <button id="cancelExport" class="danger"><i class="fas fa-times"></i> لغو عملیات</button>
+                </div>
+            </div>
+            
+            <div class="empty-state" id="exportEmptyState">
+                <i class="fas fa-clipboard-list"></i>
+                <h3>هیچ پارچه‌ای برای خروج انتخاب نشده</h3>
+                <p>برای خروج پارچه از انبار، به تب "موجودی انبار" رفته و پارچه‌های مورد نظر را انتخاب کنید.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // داده‌های نمونه
+        let inventoryData = [
+            {
+                id: 1,
+                fabricCode: "P001",
+                customer: "شرکت الف",
+                rollNumber: "R001",
+                meterage: 150,
+                weight: 300,
+                machine: "M01",
+                cuttingDate: "1402-05-15",
+                controlDate: "1402-05-20",
+                warp: "W001",
+                description: "پارچه ساده",
+                mainCode: "MC001",
+                warehouse: "انبار اصلی"
+            },
+            {
+                id: 2,
+                fabricCode: "P002",
+                customer: "شرکت ب",
+                rollNumber: "R002",
+                meterage: 200,
+                weight: 450,
+                machine: "M02",
+                cuttingDate: "1402-05-18",
+                controlDate: "1402-05-22",
+                warp: "W002",
+                description: "پارچه طرح دار",
+                mainCode: "MC002",
+                warehouse: "انبار فرعی"
+            }
+        ];
+        
+        let outputData = [];
+        let selectedItems = [];
+        let exportData = [];
+        let importPreviewData = [];
+
+        // نگاشت ستون‌های اکسل به فیلدهای سیستم
+        const excelColumnMapping = {
+            'کد پارچه': 'fabricCode',
+            'مشتری': 'customer',
+            'شماره رول': 'rollNumber',
+            'متراژ': 'meterage',
+            'وزن': 'weight',
+            'ماشین': 'machine',
+            'تاریخ برش': 'cuttingDate',
+            'تاریخ کنترل': 'controlDate',
+            'چله': 'warp',
+            'توضیحات': 'description',
+            'کد اصلی': 'mainCode',
+            'انبار': 'warehouse'
+        };
+        
+        // تابع محاسبه وزن متر
+        function calculateWeightPerMeter(meterage, weight) {
+            if (!meterage || !weight || meterage === 0) return 0;
+            return (weight / meterage).toFixed(2);
+        }
+        
+        // تابع نمایش داده‌های موجودی
+        function renderInventoryTable() {
+            const tbody = document.getElementById('inventoryTableBody');
+            const emptyState = document.getElementById('inventoryEmptyState');
+            
+            if (inventoryData.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                document.getElementById('inventorySummary').style.display = 'none';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            document.getElementById('inventorySummary').style.display = 'flex';
+            
+            // اعمال فیلترهای ستونی
+            const filterCode = document.getElementById('filterCode').value.toLowerCase();
+            const filterCustomer = document.getElementById('filterCustomer').value.toLowerCase();
+            const filterRollNumber = document.getElementById('filterRollNumber').value.toLowerCase();
+            const filterMeterage = document.getElementById('filterMeterage').value.toLowerCase();
+            const filterWeight = document.getElementById('filterWeight').value.toLowerCase();
+            const filterWeightPerMeter = document.getElementById('filterWeightPerMeter').value.toLowerCase();
+            const filterMachine = document.getElementById('filterMachine').value.toLowerCase();
+            const filterCuttingDate = document.getElementById('filterCuttingDate').value.toLowerCase();
+            const filterControlDate = document.getElementById('filterControlDate').value.toLowerCase();
+            const filterWarp = document.getElementById('filterWarp').value.toLowerCase();
+            const filterDescription = document.getElementById('filterDescription').value.toLowerCase();
+            const filterMainCode = document.getElementById('filterMainCode').value.toLowerCase();
+            const filterWarehouse = document.getElementById('filterWarehouse').value.toLowerCase();
+            
+            const filteredData = inventoryData.filter(item => {
+                const codeMatch = item.fabricCode.toLowerCase().includes(filterCode);
+                const customerMatch = item.customer.toLowerCase().includes(filterCustomer);
+                const rollNumberMatch = item.rollNumber.toLowerCase().includes(filterRollNumber);
+                const meterageMatch = (item.meterage ? item.meterage.toString() : '').includes(filterMeterage);
+                const weightMatch = (item.weight ? item.weight.toString() : '').includes(filterWeight);
+                const weightPerMeterMatch = calculateWeightPerMeter(item.meterage, item.weight).includes(filterWeightPerMeter);
+                const machineMatch = (item.machine || '').toLowerCase().includes(filterMachine);
+                const cuttingDateMatch = (item.cuttingDate || '').includes(filterCuttingDate);
+                const controlDateMatch = (item.controlDate || '').includes(filterControlDate);
+                const warpMatch = (item.warp || '').toLowerCase().includes(filterWarp);
+                const descriptionMatch = (item.description || '').toLowerCase().includes(filterDescription);
+                const mainCodeMatch = (item.mainCode || '').toLowerCase().includes(filterMainCode);
+                const warehouseMatch = item.warehouse.toLowerCase().includes(filterWarehouse);
+                
+                return codeMatch && customerMatch && rollNumberMatch && meterageMatch && 
+                       weightMatch && weightPerMeterMatch && machineMatch && cuttingDateMatch && 
+                       controlDateMatch && warpMatch && descriptionMatch && mainCodeMatch && warehouseMatch;
+            });
+            
+            if (filteredData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="15" style="text-align: center;">هیچ داده‌ای مطابق فیلترها یافت نشد</td></tr>';
+                updateInventorySummary([]);
+                return;
+            }
+            
+            tbody.innerHTML = filteredData.map(item => `
+                <tr data-id="${item.id}" class="${selectedItems.includes(item.id) ? 'selected' : ''}">
+                    <td class="checkbox-cell">
+                        <input type="checkbox" class="row-checkbox" ${selectedItems.includes(item.id) ? 'checked' : ''}>
+                    </td>
+                    <td>${item.fabricCode}</td>
+                    <td>${item.customer}</td>
+                    <td>${item.rollNumber}</td>
+                    <td>${item.meterage || '-'}</td>
+                    <td>${item.weight || '-'}</td>
+                    <td>${calculateWeightPerMeter(item.meterage, item.weight)}</td>
+                    <td>${item.machine || '-'}</td>
+                    <td>${item.cuttingDate || '-'}</td>
+                    <td>${item.controlDate || '-'}</td>
+                    <td>${item.warp || '-'}</td>
+                    <td>${item.description || '-'}</td>
+                    <td>${item.mainCode || '-'}</td>
+                    <td>${item.warehouse}</td>
+                    <td class="action-cell">
+                        <button class="edit-btn secondary" title="ویرایش"><i class="fas fa-edit"></i></button>
+                        <button class="delete-btn danger" title="حذف"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+            
+            // به‌روزرسانی خلاصه
+            updateInventorySummary(filteredData);
+            
+            // اضافه کردن event listeners برای چک‌باکس‌ها
+            document.querySelectorAll('.row-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const row = this.closest('tr');
+                    const id = parseInt(row.getAttribute('data-id'));
+                    
+                    if (this.checked) {
+                        if (!selectedItems.includes(id)) {
+                            selectedItems.push(id);
+                            row.classList.add('selected');
+                        }
+                    } else {
+                        const index = selectedItems.indexOf(id);
+                        if (index > -1) {
+                            selectedItems.splice(index, 1);
+                            row.classList.remove('selected');
+                        }
+                    }
+                    
+                    updateExportSection();
+                });
+            });
+            
+            // اضافه کردن event listeners برای دکمه‌های ویرایش و حذف
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const row = this.closest('tr');
+                    const id = parseInt(row.getAttribute('data-id'));
+                    editItem(id);
+                });
+            });
+            
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const row = this.closest('tr');
+                    const id = parseInt(row.getAttribute('data-id'));
+                    deleteItem(id);
+                });
+            });
+        }
+        
+        // تابع به‌روزرسانی خلاصه موجودی
+        function updateInventorySummary(data) {
+            const totalMeterage = data.reduce((sum, item) => sum + (item.meterage || 0), 0);
+            const totalWeight = data.reduce((sum, item) => sum + (item.weight || 0), 0);
+            const totalItems = data.length;
+            
+            document.getElementById('totalMeterage').textContent = totalMeterage.toFixed(2);
+            document.getElementById('totalWeight').textContent = totalWeight.toFixed(2);
+            document.getElementById('totalItems').textContent = totalItems;
+        }
+        
+        // تابع نمایش داده‌های خروجی
+        function renderOutputTable() {
+            const tbody = document.getElementById('outputTableBody');
+            const emptyState = document.getElementById('outputEmptyState');
+            
+            if (outputData.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                document.getElementById('outputSummary').style.display = 'none';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            document.getElementById('outputSummary').style.display = 'flex';
+            
+            // اعمال فیلترهای ستونی
+            const filterCode = document.getElementById('outputFilterCode').value.toLowerCase();
+            const filterCustomer = document.getElementById('outputFilterCustomer').value.toLowerCase();
+            const filterRollNumber = document.getElementById('outputFilterRollNumber').value.toLowerCase();
+            const filterMeterage = document.getElementById('outputFilterMeterage').value.toLowerCase();
+            const filterWeight = document.getElementById('outputFilterWeight').value.toLowerCase();
+            const filterWeightPerMeter = document.getElementById('outputFilterWeightPerMeter').value.toLowerCase();
+            const filterMachine = document.getElementById('outputFilterMachine').value.toLowerCase();
+            const filterCuttingDate = document.getElementById('outputFilterCuttingDate').value.toLowerCase();
+            const filterControlDate = document.getElementById('outputFilterControlDate').value.toLowerCase();
+            const filterWarp = document.getElementById('outputFilterWarp').value.toLowerCase();
+            const filterDescription = document.getElementById('outputFilterDescription').value.toLowerCase();
+            const filterMainCode = document.getElementById('outputFilterMainCode').value.toLowerCase();
+            const filterWarehouse = document.getElementById('outputFilterWarehouse').value.toLowerCase();
+            const filterExportDate = document.getElementById('outputFilterExportDate').value.toLowerCase();
+            
+            const filteredData = outputData.filter(item => {
+                const codeMatch = item.fabricCode.toLowerCase().includes(filterCode);
+                const customerMatch = item.customer.toLowerCase().includes(filterCustomer);
+                const rollNumberMatch = item.rollNumber.toLowerCase().includes(filterRollNumber);
+                const meterageMatch = (item.meterage ? item.meterage.toString() : '').includes(filterMeterage);
+                const weightMatch = (item.weight ? item.weight.toString() : '').includes(filterWeight);
+                const weightPerMeterMatch = calculateWeightPerMeter(item.meterage, item.weight).includes(filterWeightPerMeter);
+                const machineMatch = (item.machine || '').toLowerCase().includes(filterMachine);
+                const cuttingDateMatch = (item.cuttingDate || '').includes(filterCuttingDate);
+                const controlDateMatch = (item.controlDate || '').includes(filterControlDate);
+                const warpMatch = (item.warp || '').toLowerCase().includes(filterWarp);
+                const descriptionMatch = (item.description || '').toLowerCase().includes(filterDescription);
+                const mainCodeMatch = (item.mainCode || '').toLowerCase().includes(filterMainCode);
+                const warehouseMatch = item.warehouse.toLowerCase().includes(filterWarehouse);
+                const exportDateMatch = item.exportDate.includes(filterExportDate);
+                
+                return codeMatch && customerMatch && rollNumberMatch && meterageMatch && 
+                       weightMatch && weightPerMeterMatch && machineMatch && cuttingDateMatch && 
+                       controlDateMatch && warpMatch && descriptionMatch && mainCodeMatch && 
+                       warehouseMatch && exportDateMatch;
+            });
+            
+            if (filteredData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="14" style="text-align: center;">هیچ داده‌ای مطابق فیلترها یافت نشد</td></tr>';
+                updateOutputSummary([]);
+                return;
+            }
+            
+            tbody.innerHTML = filteredData.map(item => `
+                <tr>
+                    <td>${item.fabricCode}</td>
+                    <td>${item.customer}</td>
+                    <td>${item.rollNumber}</td>
+                    <td>${item.meterage || '-'}</td>
+                    <td>${item.weight || '-'}</td>
+                    <td>${calculateWeightPerMeter(item.meterage, item.weight)}</td>
+                    <td>${item.machine || '-'}</td>
+                    <td>${item.cuttingDate || '-'}</td>
+                    <td>${item.controlDate || '-'}</td>
+                    <td>${item.warp || '-'}</td>
+                    <td>${item.description || '-'}</td>
+                    <td>${item.mainCode || '-'}</td>
+                    <td>${item.warehouse}</td>
+                    <td>${item.exportDate}</td>
+                </tr>
+            `).join('');
+            
+            // به‌روزرسانی خلاصه
+            updateOutputSummary(filteredData);
+        }
+        
+        // تابع به‌روزرسانی خلاصه خروجی
+        function updateOutputSummary(data) {
+            const totalMeterage = data.reduce((sum, item) => sum + (item.meterage || 0), 0);
+            const totalWeight = data.reduce((sum, item) => sum + (item.weight || 0), 0);
+            const totalItems = data.length;
+            
+            document.getElementById('outputTotalMeterage').textContent = totalMeterage.toFixed(2);
+            document.getElementById('outputTotalWeight').textContent = totalWeight.toFixed(2);
+            document.getElementById('outputTotalItems').textContent = totalItems;
+        }
+        
+        // تابع به‌روزرسانی بخش خروج
+        function updateExportSection() {
+            const exportSection = document.getElementById('exportSection');
+            const exportEmptyState = document.getElementById('exportEmptyState');
+            
+            if (selectedItems.length === 0) {
+                exportSection.classList.remove('active');
+                exportEmptyState.style.display = 'block';
+                return;
+            }
+            
+            exportSection.classList.add('active');
+            exportEmptyState.style.display = 'none';
+            
+            // گروه‌بندی داده‌ها بر اساس کد پارچه و مشتری
+            const groupedData = {};
+            
+            selectedItems.forEach(id => {
+                const item = inventoryData.find(i => i.id === id);
+                if (!item) return;
+                
+                const key = `${item.fabricCode}-${item.customer}`;
+                if (!groupedData[key]) {
+                    groupedData[key] = {
+                        fabricCode: item.fabricCode,
+                        customer: item.customer,
+                        totalMeterage: 0,
+                        totalWeight: 0,
+                        weightPerMeterSum: 0,
+                        count: 0
+                    };
+                }
+                
+                groupedData[key].totalMeterage += (item.meterage || 0);
+                groupedData[key].totalWeight += (item.weight || 0);
+                groupedData[key].weightPerMeterSum += parseFloat(calculateWeightPerMeter(item.meterage, item.weight));
+                groupedData[key].count++;
+            });
+            
+            // تبدیل به آرایه برای نمایش
+            exportData = Object.values(groupedData);
+            
+            const tbody = document.getElementById('exportTableBody');
+            tbody.innerHTML = exportData.map(item => `
+                <tr>
+                    <td>${item.fabricCode}</td>
+                    <td>${item.customer}</td>
+                    <td>${item.totalMeterage.toFixed(2)}</td>
+                    <td>${item.totalWeight.toFixed(2)}</td>
+                    <td>${(item.weightPerMeterSum / item.count).toFixed(2)}</td>
+                    <td>${item.count}</td>
+                </tr>
+            `).join('');
+            
+            // به‌روزرسانی خلاصه خروج
+            updateExportSummary();
+        }
+        
+        // تابع به‌روزرسانی خلاصه خروج
+        function updateExportSummary() {
+            const totalMeterage = exportData.reduce((sum, item) => sum + item.totalMeterage, 0);
+            const totalWeight = exportData.reduce((sum, item) => sum + item.totalWeight, 0);
+            const totalItems = exportData.reduce((sum, item) => sum + item.count, 0);
+            
+            document.getElementById('exportTotalMeterage').textContent = totalMeterage.toFixed(2);
+            document.getElementById('exportTotalWeight').textContent = totalWeight.toFixed(2);
+            document.getElementById('exportTotalItems').textContent = totalItems;
+        }
+        
+        // تابع افزودن پارچه جدید
+        function addFabric(formData) {
+            const newId = inventoryData.length > 0 ? Math.max(...inventoryData.map(i => i.id)) + 1 : 1;
+            
+            // گرفتن مقادیر از فرم
+            const fabricCode = document.getElementById('fabricCode').value;
+            const customer = document.getElementById('customer').value;
+            const rollNumber = document.getElementById('rollNumber').value;
+            const meterage = document.getElementById('meterage').value ? parseFloat(document.getElementById('meterage').value) : null;
+            const weight = document.getElementById('weight').value ? parseFloat(document.getElementById('weight').value) : null;
+            const machine = document.getElementById('machine').value;
+            const cuttingDate = document.getElementById('cuttingDate').value;
+            const controlDate = document.getElementById('controlDate').value;
+            const warp = document.getElementById('warp').value;
+            const description = document.getElementById('description').value;
+            const mainCode = document.getElementById('mainCode').value;
+            const warehouse = document.getElementById('warehouse').value;
+
+            const newFabric = {
+                id: newId,
+                fabricCode: fabricCode,
+                customer: customer,
+                rollNumber: rollNumber,
+                meterage: meterage,
+                weight: weight,
+                machine: machine,
+                cuttingDate: cuttingDate,
+                controlDate: controlDate,
+                warp: warp,
+                description: description,
+                mainCode: mainCode,
+                warehouse: warehouse
+            };
+            
+            inventoryData.push(newFabric);
+            renderInventoryTable();
+            showNotification('پارچه جدید با موفقیت به انبار اضافه شد', 'success');
+            
+            // پاک کردن فرم
+            document.getElementById('addFabricForm').reset();
+        }
+        
+        // تابع ویرایش پارچه
+        function editItem(id) {
+            const item = inventoryData.find(i => i.id === id);
+            if (!item) return;
+            
+            // پر کردن فرم با داده‌های موجود
+            document.getElementById('fabricCode').value = item.fabricCode;
+            document.getElementById('customer').value = item.customer;
+            document.getElementById('rollNumber').value = item.rollNumber;
+            document.getElementById('meterage').value = item.meterage || '';
+            document.getElementById('weight').value = item.weight || '';
+            document.getElementById('machine').value = item.machine || '';
+            document.getElementById('cuttingDate').value = item.cuttingDate || '';
+            document.getElementById('controlDate').value = item.controlDate || '';
+            document.getElementById('warp').value = item.warp || '';
+            document.getElementById('description').value = item.description || '';
+            document.getElementById('mainCode').value = item.mainCode || '';
+            document.getElementById('warehouse').value = item.warehouse;
+            
+            // حذف آیتم قدیمی
+            const index = inventoryData.findIndex(i => i.id === id);
+            if (index > -1) {
+                inventoryData.splice(index, 1);
+            }
+            
+            showNotification(`اطلاعات پارچه با کد ${item.fabricCode} برای ویرایش بارگذاری شد`, 'success');
+        }
+        
+        // تابع حذف پارچه
+        function deleteItem(id) {
+            if (!confirm('آیا از حذف این پارچه مطمئن هستید؟')) return;
+            
+            const index = inventoryData.findIndex(i => i.id === id);
+            if (index === -1) return;
+            
+            const item = inventoryData[index];
+            inventoryData.splice(index, 1);
+            renderInventoryTable();
+            showNotification(`پارچه با کد ${item.fabricCode} با موفقیت حذف شد`, 'success');
+        }
+        
+        // تابع انتقال به خروجی
+        function moveToOutput() {
+            if (selectedItems.length === 0) {
+                showNotification('هیچ پارچه‌ای برای خروج انتخاب نشده است', 'error');
+                return;
+            }
+            
+            // رفتن به تب خروج
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            document.querySelector('[data-tab="export"]').classList.add('active');
+            document.getElementById('export').classList.add('active');
+        }
+        
+        // تابع تایید خروج
+        function confirmExport() {
+            if (selectedItems.length === 0) return;
+            
+            const exportDate = new Date().toLocaleDateString('fa-IR');
+            
+            // انتقال آیتم‌های انتخاب شده به خروجی
+            selectedItems.forEach(id => {
+                const index = inventoryData.findIndex(i => i.id === id);
+                if (index === -1) return;
+                
+                const item = {...inventoryData[index]};
+                item.exportDate = exportDate;
+                
+                outputData.push(item);
+                inventoryData.splice(index, 1);
+            });
+            
+            // پاک کردن لیست انتخاب‌ها
+            selectedItems = [];
+            
+            // به‌روزرسانی جداول
+            renderInventoryTable();
+            renderOutputTable();
+            updateExportSection();
+            
+            // رفتن به تب خروجی
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            document.querySelector('[data-tab="output"]').classList.add('active');
+            document.getElementById('output').classList.add('active');
+            
+            showNotification('خروج پارچه‌ها با موفقیت ثبت شد', 'success');
+        }
+
+        // تابع خواندن فایل اکسل
+        function readExcelFile(file) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    
+                    // خواندن اولین شیت
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    
+                    // تبدیل به JSON
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                    
+                    if (jsonData.length < 2) {
+                        showNotification('فایل اکسل خالی است یا فرمت صحیح ندارد', 'error');
+                        return;
+                    }
+                    
+                    // استخراج هدرها
+                    const headers = jsonData[0];
+                    
+                    // پردازش داده‌ها
+                    processExcelData(headers, jsonData.slice(1));
+                    
+                } catch (error) {
+                    console.error('Error reading Excel file:', error);
+                    showNotification('خطا در خواندن فایل اکسل', 'error');
+                }
+            };
+            
+            reader.onerror = function() {
+                showNotification('خطا در خواندن فایل', 'error');
+            };
+            
+            reader.readAsArrayBuffer(file);
+        }
+
+        // تابع پردازش داده‌های اکسل
+        function processExcelData(headers, data) {
+            importPreviewData = [];
+            
+            // پیدا کردن ایندکس ستون‌ها بر اساس نگاشت
+            const columnIndexes = {};
+            Object.keys(excelColumnMapping).forEach(persianName => {
+                const index = headers.findIndex(header => 
+                    header && header.toString().trim() === persianName
+                );
+                if (index !== -1) {
+                    columnIndexes[excelColumnMapping[persianName]] = index;
+                }
+            });
+            
+            // پردازش هر سطر
+            data.forEach((row, index) => {
+                if (row.length === 0) return;
+                
+                const fabricData = {
+                    id: inventoryData.length + index + 1,
+                    fabricCode: '',
+                    customer: '',
+                    rollNumber: '',
+                    meterage: null,
+                    weight: null,
+                    machine: '',
+                    cuttingDate: '',
+                    controlDate: '',
+                    warp: '',
+                    description: '',
+                    mainCode: '',
+                    warehouse: ''
+                };
+                
+                // پر کردن داده‌ها بر اساس ایندکس ستون‌ها
+                Object.keys(columnIndexes).forEach(field => {
+                    const colIndex = columnIndexes[field];
+                    if (colIndex !== undefined && row[colIndex] !== undefined) {
+                        const value = row[colIndex];
+                        
+                        if (field === 'meterage' || field === 'weight') {
+                            fabricData[field] = value ? parseFloat(value) : null;
+                        } else {
+                            fabricData[field] = value ? value.toString() : '';
+                        }
+                    }
+                });
+                
+                // اگر داده‌های ضروری وجود دارند، اضافه کردن به پیش‌نمایش
+                if (fabricData.fabricCode && fabricData.customer && fabricData.rollNumber) {
+                    importPreviewData.push(fabricData);
+                }
+            });
+            
+            if (importPreviewData.length === 0) {
+                showNotification('هیچ داده معتبری در فایل یافت نشد', 'error');
+                return;
+            }
+            
+            // نمایش پیش‌نمایش
+            showImportPreview();
+        }
+
+        // تابع نمایش پیش‌نمایش داده‌های وارد شده
+        function showImportPreview() {
+            const previewContainer = document.getElementById('importPreview');
+            const previewBody = document.getElementById('previewTableBody');
+            
+            previewBody.innerHTML = importPreviewData.map(item => `
+                <tr>
+                    <td>${item.fabricCode}</td>
+                    <td>${item.customer}</td>
+                    <td>${item.rollNumber}</td>
+                    <td>${item.meterage || '-'}</td>
+                    <td>${item.weight || '-'}</td>
+                    <td>${item.machine || '-'}</td>
+                    <td>${item.warehouse || '-'}</td>
+                </tr>
+            `).join('');
+            
+            previewContainer.style.display = 'block';
+            showNotification(`${importPreviewData.length} ردیف داده برای وارد کردن پیدا شد`, 'success');
+        }
+
+        // تابع تایید وارد کردن داده‌ها
+        function confirmImport() {
+            if (importPreviewData.length === 0) return;
+            
+            // اضافه کردن داده‌ها به موجودی
+            const newId = inventoryData.length > 0 ? Math.max(...inventoryData.map(i => i.id)) + 1 : 1;
+            
+            importPreviewData.forEach((item, index) => {
+                inventoryData.push({
+                    ...item,
+                    id: newId + index
+                });
+            });
+            
+            // به‌روزرسانی جدول
+            renderInventoryTable();
+            
+            // پاک کردن پیش‌نمایش
+            document.getElementById('importPreview').style.display = 'none';
+            document.getElementById('excelFile').value = '';
+            importPreviewData = [];
+            
+            showNotification(`${importPreviewData.length} ردیف داده با موفقیت وارد شد`, 'success');
+        }
+
+        // تابع اکسپورت موجودی به اکسل
+        function exportInventoryToExcel() {
+            if (inventoryData.length === 0) {
+                showNotification('هیچ داده‌ای برای خروجی وجود ندارد', 'error');
+                return;
+            }
+
+            try {
+                // ایجاد داده‌های اکسل
+                const excelData = inventoryData.map(item => ({
+                    'کد پارچه': item.fabricCode,
+                    'مشتری': item.customer,
+                    'شماره رول': item.rollNumber,
+                    'متراژ': item.meterage || '',
+                    'وزن': item.weight || '',
+                    'وزن متر': calculateWeightPerMeter(item.meterage, item.weight),
+                    'ماشین': item.machine || '',
+                    'تاریخ برش': item.cuttingDate || '',
+                    'تاریخ کنترل': item.controlDate || '',
+                    'چله': item.warp || '',
+                    'توضیحات': item.description || '',
+                    'کد اصلی': item.mainCode || '',
+                    'انبار': item.warehouse
+                }));
+
+                // ایجاد workbook و worksheet
+                const ws = XLSX.utils.json_to_sheet(excelData);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "موجودی انبار");
+
+                // ایجاد فایل اکسل
+                const currentDate = new Date().toLocaleDateString('fa-IR').replace(/\//g, '-');
+                XLSX.writeFile(wb, `موجودی_انبار_${currentDate}.xlsx`);
+                
+                showNotification('خروجی اکسل با موفقیت ایجاد شد', 'success');
+            } catch (error) {
+                console.error('Error exporting to Excel:', error);
+                showNotification('خطا در ایجاد فایل اکسل', 'error');
+            }
+        }
+
+        // تابع اکسپورت خروجی‌ها به اکسل
+        function exportOutputToExcel() {
+            if (outputData.length === 0) {
+                showNotification('هیچ داده‌ای در تاریخچه خروجی‌ها وجود ندارد', 'error');
+                return;
+            }
+
+            try {
+                // ایجاد داده‌های اکسل
+                const excelData = outputData.map(item => ({
+                    'کد پارچه': item.fabricCode,
+                    'مشتری': item.customer,
+                    'شماره رول': item.rollNumber,
+                    'متراژ': item.meterage || '',
+                    'وزن': item.weight || '',
+                    'وزن متر': calculateWeightPerMeter(item.meterage, item.weight),
+                    'ماشین': item.machine || '',
+                    'تاریخ برش': item.cuttingDate || '',
+                    'تاریخ کنترل': item.controlDate || '',
+                    'چله': item.warp || '',
+                    'توضیحات': item.description || '',
+                    'کد اصلی': item.mainCode || '',
+                    'انبار': item.warehouse,
+                    'تاریخ خروج': item.exportDate
+                }));
+
+                // ایجاد workbook و worksheet
+                const ws = XLSX.utils.json_to_sheet(excelData);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "تاریخچه خروجی‌ها");
+
+                // ایجاد فایل اکسل
+                const currentDate = new Date().toLocaleDateString('fa-IR').replace(/\//g, '-');
+                XLSX.writeFile(wb, `تاریخچه_خروجی_${currentDate}.xlsx`);
+                
+                showNotification('خروجی اکسل از تاریخچه با موفقیت ایجاد شد', 'success');
+            } catch (error) {
+                console.error('Error exporting output to Excel:', error);
+                showNotification('خطا در ایجاد فایل اکسل', 'error');
+            }
+        }
+
+        // تابع اکسپورت تمام داده‌ها به اکسل
+        function exportAllDataToExcel() {
+            if (inventoryData.length === 0 && outputData.length === 0) {
+                showNotification('هیچ داده‌ای برای خروجی وجود ندارد', 'error');
+                return;
+            }
+
+            try {
+                const wb = XLSX.utils.book_new();
+                const currentDate = new Date().toLocaleDateString('fa-IR').replace(/\//g, '-');
+
+                // شیت موجودی
+                if (inventoryData.length > 0) {
+                    const inventoryExcelData = inventoryData.map(item => ({
+                        'کد پارچه': item.fabricCode,
+                        'مشتری': item.customer,
+                        'شماره رول': item.rollNumber,
+                        'متراژ': item.meterage || '',
+                        'وزن': item.weight || '',
+                        'وزن متر': calculateWeightPerMeter(item.meterage, item.weight),
+                        'ماشین': item.machine || '',
+                        'تاریخ برش': item.cuttingDate || '',
+                        'تاریخ کنترل': item.controlDate || '',
+                        'چله': item.warp || '',
+                        'توضیحات': item.description || '',
+                        'کد اصلی': item.mainCode || '',
+                        'انبار': item.warehouse
+                    }));
+                    const ws1 = XLSX.utils.json_to_sheet(inventoryExcelData);
+                    XLSX.utils.book_append_sheet(wb, ws1, "موجودی انبار");
+                }
+
+                // شیت خروجی‌ها
+                if (outputData.length > 0) {
+                    const outputExcelData = outputData.map(item => ({
+                        'کد پارچه': item.fabricCode,
+                        'مشتری': item.customer,
+                        'شماره رول': item.rollNumber,
+                        'متراژ': item.meterage || '',
+                        'وزن': item.weight || '',
+                        'وزن متر': calculateWeightPerMeter(item.meterage, item.weight),
+                        'ماشین': item.machine || '',
+                        'تاریخ برش': item.cuttingDate || '',
+                        'تاریخ کنترل': item.controlDate || '',
+                        'چله': item.warp || '',
+                        'توضیحات': item.description || '',
+                        'کد اصلی': item.mainCode || '',
+                        'انبار': item.warehouse,
+                        'تاریخ خروج': item.exportDate
+                    }));
+                    const ws2 = XLSX.utils.json_to_sheet(outputExcelData);
+                    XLSX.utils.book_append_sheet(wb, ws2, "تاریخچه خروجی‌ها");
+                }
+
+                // ایجاد فایل اکسل
+                XLSX.writeFile(wb, `پشتیبان_کامل_${currentDate}.xlsx`);
+                
+                showNotification('پشتیبان کامل با موفقیت ایجاد شد', 'success');
+            } catch (error) {
+                console.error('Error exporting all data to Excel:', error);
+                showNotification('خطا در ایجاد فایل پشتیبان', 'error');
+            }
+        }
+
+        // تابع اکسپورت انتخاب‌ها به اکسل
+        function exportSelectedToExcel() {
+            if (selectedItems.length === 0) {
+                showNotification('هیچ آیتمی برای خروجی انتخاب نشده است', 'error');
+                return;
+            }
+
+            try {
+                // ایجاد داده‌های اکسل از آیتم‌های انتخاب شده
+                const selectedData = inventoryData.filter(item => selectedItems.includes(item.id));
+                
+                const excelData = selectedData.map(item => ({
+                    'کد پارچه': item.fabricCode,
+                    'مشتری': item.customer,
+                    'شماره رول': item.rollNumber,
+                    'متراژ': item.meterage || '',
+                    'وزن': item.weight || '',
+                    'وزن متر': calculateWeightPerMeter(item.meterage, item.weight),
+                    'ماشین': item.machine || '',
+                    'تاریخ برش': item.cuttingDate || '',
+                    'تاریخ کنترل': item.controlDate || '',
+                    'چله': item.warp || '',
+                    'توضیحات': item.description || '',
+                    'کد اصلی': item.mainCode || '',
+                    'انبار': item.warehouse
+                }));
+
+                // ایجاد workbook و worksheet
+                const ws = XLSX.utils.json_to_sheet(excelData);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "پارچه‌های انتخاب شده");
+
+                // ایجاد فایل اکسل
+                const currentDate = new Date().toLocaleDateString('fa-IR').replace(/\//g, '-');
+                XLSX.writeFile(wb, `پارچه_های_انتخاب_شده_${currentDate}.xlsx`);
+                
+                showNotification('خروجی اکسل از انتخاب‌ها با موفقیت ایجاد شد', 'success');
+            } catch (error) {
+                console.error('Error exporting selected to Excel:', error);
+                showNotification('خطا در ایجاد فایل اکسل', 'error');
+            }
+        }
+        
+        // تابع نمایش نوتیفیکیشن
+        function showNotification(message, type) {
+            const notification = document.getElementById(`${type}Notification`);
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 5000);
+        }
+        
+        // رویدادهای هنگام لود صفحه
+        document.addEventListener('DOMContentLoaded', function() {
+            // رندر جداول با داده‌های اولیه
+            renderInventoryTable();
+            renderOutputTable();
+            updateExportSection();
+            
+            // مدیریت تب‌ها
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    this.classList.add('active');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // مدیریت فرم افزودن پارچه
+            document.getElementById('addFabricForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addFabric();
+            });
+            
+            // مدیریت انتخاب همه
+            document.getElementById('selectAll').addEventListener('click', function() {
+                selectedItems = inventoryData.map(item => item.id);
+                renderInventoryTable();
+                updateExportSection();
+            });
+            
+            // مدیریت لغو انتخاب همه
+            document.getElementById('deselectAll').addEventListener('click', function() {
+                selectedItems = [];
+                renderInventoryTable();
+                updateExportSection();
+            });
+            
+            // مدیریت چک‌باکس انتخاب همه
+            document.getElementById('selectAllCheckbox').addEventListener('change', function() {
+                const checkboxes = document.querySelectorAll('.row-checkbox');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = this.checked;
+                    
+                    const row = checkbox.closest('tr');
+                    const id = parseInt(row.getAttribute('data-id'));
+                    
+                    if (this.checked) {
+                        if (!selectedItems.includes(id)) {
+                            selectedItems.push(id);
+                        }
+                    } else {
+                        const index = selectedItems.indexOf(id);
+                        if (index > -1) {
+                            selectedItems.splice(index, 1);
+                        }
+                    }
+                });
+                
+                renderInventoryTable();
+                updateExportSection();
+            });
+            
+            // مدیریت انتقال به خروجی
+            document.getElementById('moveToExport').addEventListener('click', moveToOutput);
+            
+            // مدیریت تایید خروج
+            document.getElementById('confirmExport').addEventListener('click', confirmExport);
+            
+            // مدیریت لغو خروج
+            document.getElementById('cancelExport').addEventListener('click', function() {
+                selectedItems = [];
+                renderInventoryTable();
+                updateExportSection();
+                
+                // رفتن به تب موجودی
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                document.querySelector('[data-tab="inventory"]').classList.add('active');
+                document.getElementById('inventory').classList.add('active');
+            });
+            
+            // مدیریت فیلترهای ستونی موجودی
+            document.getElementById('filterCode').addEventListener('input', renderInventoryTable);
+            document.getElementById('filterCustomer').addEventListener('input', renderInventoryTable);
+            document.getElementById('filterRollNumber').addEventListener('input', renderInventoryTable);
+            document.getElementById('filterMeterage').addEventListener('input', renderInventoryTable);
+            document.getElementById('filterWeight').addEventListener('input', renderInventoryTable);
+            document.getElementById('filterWeightPerMeter').addEventListener('input', renderInventoryTable);
+            document.getElementById('filterMachine').addEventListener('input', renderInventoryTable);
+            document.getElementById('filterCuttingDate').addEventListener('input', renderInventoryTable);
+            document.getElementById('filterControlDate').addEventListener('input', renderInventoryTable);
+            document.getElementById('filterWarp').addEventListener('input', renderInventoryTable);
+            document.getElementById('filterDescription').addEventListener('input', renderInventoryTable);
+            document.getElementById('filterMainCode').addEventListener('input', renderInventoryTable);
+            document.getElementById('filterWarehouse').addEventListener('input', renderInventoryTable);
+            
+            // مدیریت فیلترهای ستونی خروجی
+            document.getElementById('outputFilterCode').addEventListener('input', renderOutputTable);
+            document.getElementById('outputFilterCustomer').addEventListener('input', renderOutputTable);
+            document.getElementById('outputFilterRollNumber').addEventListener('input', renderOutputTable);
+            document.getElementById('outputFilterMeterage').addEventListener('input', renderOutputTable);
+            document.getElementById('outputFilterWeight').addEventListener('input', renderOutputTable);
+            document.getElementById('outputFilterWeightPerMeter').addEventListener('input', renderOutputTable);
+            document.getElementById('outputFilterMachine').addEventListener('input', renderOutputTable);
+            document.getElementById('outputFilterCuttingDate').addEventListener('input', renderOutputTable);
+            document.getElementById('outputFilterControlDate').addEventListener('input', renderOutputTable);
+            document.getElementById('outputFilterWarp').addEventListener('input', renderOutputTable);
+            document.getElementById('outputFilterDescription').addEventListener('input', renderOutputTable);
+            document.getElementById('outputFilterMainCode').addEventListener('input', renderOutputTable);
+            document.getElementById('outputFilterWarehouse').addEventListener('input', renderOutputTable);
+            document.getElementById('outputFilterExportDate').addEventListener('input', renderOutputTable);
+
+            // مدیریت نمایش/مخفی کردن فیلترهای ستونی
+            document.getElementById('toggleInventoryFilters').addEventListener('click', function() {
+                const filters = document.getElementById('inventoryColumnFilters');
+                filters.style.display = filters.style.display === 'none' ? 'flex' : 'none';
+            });
+            
+            document.getElementById('toggleOutputFilters').addEventListener('click', function() {
+                const filters = document.getElementById('outputColumnFilters');
+                filters.style.display = filters.style.display === 'none' ? 'flex' : 'none';
+            });
+
+            // مدیریت ایمپورت اکسل
+            document.getElementById('importExcelBtn').addEventListener('click', function() {
+                const fileInput = document.getElementById('excelFile');
+                const file = fileInput.files[0];
+                
+                if (!file) {
+                    showNotification('لطفاً یک فایل انتخاب کنید', 'error');
+                    return;
+                }
+                
+                readExcelFile(file);
+            });
+
+            // مدیریت تایید ایمپورت
+            document.getElementById('confirmImport').addEventListener('click', confirmImport);
+
+            // مدیریت لغو ایمپورت
+            document.getElementById('cancelImport').addEventListener('click', function() {
+                document.getElementById('importPreview').style.display = 'none';
+                document.getElementById('excelFile').value = '';
+                importPreviewData = [];
+            });
+
+            // مدیریت اکسپورت اکسل
+            document.getElementById('exportExcel').addEventListener('click', exportInventoryToExcel);
+            document.getElementById('exportOutputExcel').addEventListener('click', exportOutputToExcel);
+            document.getElementById('exportAllData').addEventListener('click', exportAllDataToExcel);
+            document.getElementById('exportSelectedExcel').addEventListener('click', exportSelectedToExcel);
+        });
+    </script>
+</body>
+</html>
